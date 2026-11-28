@@ -2,7 +2,7 @@ package com.kyonggi.diet.auth.config;
 
 import com.kyonggi.diet.auth.util.JwtTokenUtil;
 import com.kyonggi.diet.member.service.CustomMembersDetailService;
-import io.jsonwebtoken.ExpiredJwtException;
+import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -39,10 +39,9 @@ public class JwtRequestFilter extends OncePerRequestFilter {
 
             try {
                 email = jwtTokenUtil.getUsernameFromToken(jwtToken);
-            } catch (IllegalStateException ex) {
-                throw new RuntimeException("Unable to extract username from token", ex);
-            } catch (ExpiredJwtException ex) {
-                throw new RuntimeException("Jwt Token is expired", ex);
+            } catch (JwtException | IllegalArgumentException ex) {
+                filterChain.doFilter(request, response);
+                return;
             }
         }
 

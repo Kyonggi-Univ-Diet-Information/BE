@@ -9,14 +9,17 @@ import com.kyonggi.diet.member.io.MemberRequest;
 import com.kyonggi.diet.member.io.MemberResponse;
 import com.kyonggi.diet.member.service.CustomMembersDetailService;
 import com.kyonggi.diet.member.service.MemberService;
+import io.jsonwebtoken.JwtException;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -52,20 +55,15 @@ public class AuthController implements AuthControllerDocs {
     }
 
     @PostMapping("/token/refresh")
-    public AuthResponse refreshToken(@CookieValue(name = "refreshToken") String refreshToken) {
-        // 1. refreshToken 유효성 체크
-        if (jwtTokenUtil.isTokenExpired(refreshToken)) {
-            throw new RuntimeException("Refresh token expired");
+    public ResponseEntity<?> refreshToken(@CookieValue(name = "refreshToken", required = false) String refreshToken) {
+        try {
+            String username = jwtTokenUtil.getUsernameFromToken(refreshToken);
+            UserDetails user = membersDetailService.loadUserByUsername(username);
+            String newAccessToken = jwtTokenUtil.generateAccessToken(user);
+            return ResponseEntity.ok(new AuthResponse(newAccessToken, username));
+        } catch (JwtException | IllegalArgumentException | UsernameNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
-
-        String username = jwtTokenUtil.getUsernameFromToken(refreshToken);
-        UserDetails user = membersDetailService.loadUserByUsername(username);
-
-        // 2. 새 Access Token 생성
-        String newAccessToken = jwtTokenUtil.generateAccessToken(user);
-
-        // 3. 응답
-        return new AuthResponse(newAccessToken, username);
     }
 
     /**

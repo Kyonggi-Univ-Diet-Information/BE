@@ -18,10 +18,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
-import java.util.stream.Collectors;
 
 /**
  * 멤버 컨트롤러 구현
@@ -37,26 +35,6 @@ public class MemberController implements MemberControllerDocs {
     private final MemberService memberService;
     private final ModelMapper modelMapper;
     private final JwtTokenUtil jwtTokenUtil;
-
-    /**
-     * 모든 멤버 정보를 반환합니다.
-     * @return list
-     */
-    @GetMapping("/members")
-    public List<MemberResponse> getMembers() {
-        log.info("API GET /members called");
-        List<MemberDTO> list = memberService.getAllMembers();
-        log.info("List of members = {}", list);
-        return list.stream().map(this::mapToMemberResponse).collect(Collectors.toList());
-    }
-
-    @GetMapping("/{id}")
-    public MemberResponse getMember(@PathVariable Long id) {
-        log.info("API GET /members/{} called", id);
-        MemberDTO memberDTO = memberService.getMemberById(id);
-        log.info("Member = {}", memberDTO);
-        return mapToMemberResponse(memberDTO);
-    }
 
     @GetMapping("/get-provider")
     public ResponseEntity<?> getProvider(@RequestHeader("Authorization") String token) {

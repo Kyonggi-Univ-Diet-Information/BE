@@ -53,6 +53,23 @@ public interface KyongsulFoodReviewRepository extends JpaRepository<KyongsulFood
             Pageable pageable
     );
 
+    @Query("select r from KyongsulFoodReview r where r.kyongsulFood.id = :foodId " +
+           "and exists (select 1 from KyongsulFoodReviewImage i where i.review = r)")
+    Page<KyongsulFoodReview> findAllByKyongsulFoodIdWithImage(@Param("foodId") Long foodId, Pageable pageable);
+
+    @Query("""
+                select r
+                from KyongsulFoodReview r
+                where r.kyongsulFood.id = :foodId
+                  and (:blockedIds is null or r.member.id not in :blockedIds)
+                  and exists (select 1 from KyongsulFoodReviewImage i where i.review = r)
+            """)
+    Page<KyongsulFoodReview> findAllExcludeBlockedWithImage(
+            @Param("foodId") Long foodId,
+            @Param("blockedIds") List<Long> blockedIds,
+            Pageable pageable
+    );
+
     List<KyongsulFoodReview> findAllByMember(MemberEntity member);
 
     Page<KyongsulFoodReview> findAllByMember(MemberEntity member, Pageable pageable);

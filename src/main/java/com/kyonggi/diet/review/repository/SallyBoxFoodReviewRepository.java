@@ -53,6 +53,23 @@ public interface SallyBoxFoodReviewRepository extends JpaRepository<SallyBoxFood
             Pageable pageable
     );
 
+    @Query("select r from SallyBoxFoodReview r where r.sallyBoxFood.id = :foodId " +
+           "and exists (select 1 from SallyBoxFoodReviewImage i where i.review = r)")
+    Page<SallyBoxFoodReview> findAllBySallyBoxFoodIdWithImage(@Param("foodId") Long foodId, Pageable pageable);
+
+    @Query("""
+                select r
+                from SallyBoxFoodReview r
+                where r.sallyBoxFood.id = :foodId
+                  and (:blockedIds is null or r.member.id not in :blockedIds)
+                  and exists (select 1 from SallyBoxFoodReviewImage i where i.review = r)
+            """)
+    Page<SallyBoxFoodReview> findAllExcludeBlockedWithImage(
+            @Param("foodId") Long foodId,
+            @Param("blockedIds") List<Long> blockedIds,
+            Pageable pageable
+    );
+
     List<SallyBoxFoodReview> findAllByMember(MemberEntity member);
 
     Page<SallyBoxFoodReview> findAllByMember(MemberEntity member, Pageable pageable);

@@ -34,6 +34,10 @@ public interface DietFoodReviewRepository extends JpaRepository<DietFoodReview, 
     """)
     List<Object[]> find5DietFoodReviewsRecent(Pageable pageable);
 
+    @Query("select r from DietFoodReview r where r.dietFood.id = :foodId " +
+           "and exists (select 1 from DietFoodReviewImage i where i.review = r)")
+    Page<DietFoodReview> findAllByDietFoodIdWithImage(@Param("foodId") Long foodId, Pageable pageable);
+
     List<DietFoodReview> findAllByMember(MemberEntity member);
 
     Page<DietFoodReview> findAllByMember(MemberEntity member, Pageable pageable);

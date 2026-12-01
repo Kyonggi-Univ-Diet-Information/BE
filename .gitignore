@@ -368,3 +368,4 @@ nginx/letsencrypt/
 
 # Apple Auth
 *.p8
+.claude/tmp/

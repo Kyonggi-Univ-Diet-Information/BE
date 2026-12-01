@@ -26,6 +26,10 @@ public interface DietFoodReviewRepository extends JpaRepository<DietFoodReview, 
     @Query("select count(r) from DietFoodReview r where r.dietFood.id = :id")
     int getDietFoodReviewCount(@Param("id") Long id);
 
+    @Query("select count(r) from DietFoodReview r where r.dietFood.id = :id " +
+           "and exists (select 1 from DietFoodReviewImage i where i.review = r)")
+    int getDietFoodImageReviewCount(@Param("id") Long id);
+
     @Query("""
         SELECT f.id, r.id, r.rating, r.title, r.content, r.member.id
         FROM DietFoodReview r

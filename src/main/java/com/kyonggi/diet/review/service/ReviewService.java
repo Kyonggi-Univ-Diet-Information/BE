@@ -40,6 +40,8 @@ public interface ReviewService<R extends Review> {
 
     int getReviewCount(Long foodId);
 
+    int getImageReviewCount(Long foodId);
+
     List<ForTopReviewDTO> getRecentTop5();
 
     List<ForTopReviewDTO> getTop5ByRating();

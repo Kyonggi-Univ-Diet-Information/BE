@@ -185,6 +185,16 @@ public class ReviewController implements ReviewControllerDocs {
         }
     }
 
+    @GetMapping("/{type}/image-count/{foodId}")
+    public ResponseEntity<?> imageCount(@PathVariable("type") RestaurantType type,
+                                        @PathVariable("foodId") Long foodId) {
+        try {
+            return ResponseEntity.ok(resolve(type).getImageReviewCount(foodId));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid restaurant type: " + type);
+        }
+    }
+
     /**
      * 최신 TOP5 리뷰 Version 2. 식당 전체
      */

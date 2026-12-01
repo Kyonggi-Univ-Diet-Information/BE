@@ -232,6 +232,11 @@ public class ESquareFoodReviewService
     }
 
     @Override
+    public int getImageReviewCount(Long foodId) {
+        return esquareFoodReviewRepository.getESquareImageReviewCount(foodId);
+    }
+
+    @Override
     public List<ForTopReviewDTO> getRecentTop5() {
         return super.mapTopReviewResults(esquareFoodReviewRepository.find5ESquareFoodReviewsRecent(PageRequest.of(0, 5)));
     }

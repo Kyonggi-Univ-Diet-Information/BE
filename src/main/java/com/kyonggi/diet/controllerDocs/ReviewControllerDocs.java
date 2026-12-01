@@ -130,6 +130,16 @@ public interface ReviewControllerDocs {
             @PathVariable Long foodId
     );
 
+    @Operation(summary = "음식별 사진 리뷰 개수", description = "해당 음식에 달린 이미지 첨부 리뷰 총 개수를 조회합니다.")
+    @ApiResponse(responseCode = "200", description = "사진 리뷰 개수 조회 성공")
+    @GetMapping("/image-count/{foodId}")
+    ResponseEntity<?> imageCount(
+            @Parameter(name = "type", description = "식당 종류", in = ParameterIn.PATH)
+            @PathVariable RestaurantType type,
+            @Parameter(name = "foodId", description = "음식 ID", in = ParameterIn.PATH)
+            @PathVariable Long foodId
+    );
+
     // ---------------------- 최신순 TOP5 ----------------------
     @Operation(summary = "최신 리뷰 TOP5", description = "가장 최근에 작성된 리뷰 5개를 조회합니다.")
     @ApiResponse(responseCode = "200", description = "조회 성공")

@@ -31,6 +31,10 @@ public interface ESquareFoodReviewRepository extends JpaRepository<ESquareFoodRe
     @Query("select count(r) from ESquareFoodReview r where r.eSquareFood.id = :id")
     int getESquareReviewCount(@Param("id") Long id);
 
+    @Query("select count(r) from ESquareFoodReview r where r.eSquareFood.id = :id " +
+           "and exists (select 1 from ESquareFoodReviewImage i where i.review = r)")
+    int getESquareImageReviewCount(@Param("id") Long id);
+
     @Query("select r.eSquareFood.id, r.eSquareFood.name, r.eSquareFood.nameEn from ESquareFoodReview r where r.eSquareFood.id = :id")
     Optional<Object[]> findNameByESquareFoodId(@Param("id") Long id);
 

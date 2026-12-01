@@ -233,6 +233,11 @@ public class DietFoodReviewService
     }
 
     @Override
+    public int getImageReviewCount(Long foodId) {
+        return dietFoodReviewRepository.getDietFoodImageReviewCount(foodId);
+    }
+
+    @Override
     public List<ForTopReviewDTO> getRecentTop5() {
         return super.mapTopReviewResults(dietFoodReviewRepository.find5DietFoodReviewsRecent(PageRequest.of(0, 5)));
     }

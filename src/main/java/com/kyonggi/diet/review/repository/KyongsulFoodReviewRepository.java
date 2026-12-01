@@ -30,6 +30,10 @@ public interface KyongsulFoodReviewRepository extends JpaRepository<KyongsulFood
     @Query("select count(r) from KyongsulFoodReview r where r.kyongsulFood.id = :id")
     int getKyongsulReviewCount(@Param("id") Long id);
 
+    @Query("select count(r) from KyongsulFoodReview r where r.kyongsulFood.id = :id " +
+           "and exists (select 1 from KyongsulFoodReviewImage i where i.review = r)")
+    int getKyongsulImageReviewCount(@Param("id") Long id);
+
     @Query("select r.kyongsulFood.id, r.kyongsulFood.name, r.kyongsulFood.nameEn from KyongsulFoodReview r where r.kyongsulFood.id = :id")
     Optional<Object[]> findNameByKyongsulFoodId(@Param("id") Long id);
 

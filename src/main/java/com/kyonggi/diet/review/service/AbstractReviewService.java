@@ -159,6 +159,17 @@ public abstract class AbstractReviewService<R extends Review, ID> {
         return page.map(r -> mapToReviewDTO(r, user));
     }
 
+    protected Page<ReviewDTO> toPagedDTO(Page<R> page, int pageNo, CustomUserDetails user, Long bestReviewId) {
+        if (page.isEmpty()) {
+            return Page.empty(PageRequest.of(pageNo, 10));
+        }
+        return page.map(r -> {
+            ReviewDTO dto = mapToReviewDTO(r, user);
+            dto.setBestReview(bestReviewId != null && bestReviewId.equals(extractId(r)));
+            return dto;
+        });
+    }
+
     protected Page<ReviewDTO> toPagedDTO(Page<R> page, int pageNo) {
         if (page.isEmpty()) {
             Pageable pageable = PageRequest.of(pageNo, 10);

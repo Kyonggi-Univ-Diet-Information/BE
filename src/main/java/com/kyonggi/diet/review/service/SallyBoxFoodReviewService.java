@@ -270,13 +270,17 @@ public class SallyBoxFoodReviewService
         Pageable pageable = super.buildPageable(pageNo, sort);
         Page<SallyBoxFoodReview> reviews;
 
+        Long bestReviewId = favoriteSallyBoxFoodReviewRepository
+                .findBestReviewIdBySallyBoxFoodId(foodId, PageRequest.of(0, 1))
+                .stream().findFirst().orElse(null);
+
         if (user == null) {
             if (hasImage) {
                 reviews = sallyBoxFoodReviewRepository.findAllBySallyBoxFoodIdWithImage(foodId, pageable);
             } else {
                 reviews = sallyBoxFoodReviewRepository.findAllBySallyBoxFoodId(foodId, pageable);
             }
-            return super.toPagedDTO(reviews, pageNo, null);
+            return super.toPagedDTO(reviews, pageNo, null, bestReviewId);
         }
 
         List<Long> blockedIds = blockService.getBlockedMemberIds(user.getMemberId());
@@ -291,6 +295,6 @@ public class SallyBoxFoodReviewService
             reviews = sallyBoxFoodReviewRepository.findAllExcludeBlocked(foodId, blockedIds, pageable);
         }
 
-        return super.toPagedDTO(reviews, pageNo, user);
+        return super.toPagedDTO(reviews, pageNo, user, bestReviewId);
     }
 }

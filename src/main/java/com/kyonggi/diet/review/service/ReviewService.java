@@ -26,7 +26,7 @@ public interface ReviewService<R extends Review> {
 
     ReviewDTO findReviewDTO(Long reviewId, CustomUserDetails user);
 
-    Page<ReviewDTO> getAllReviewsByFoodIdPaged(Long foodId, int pageNo, ReviewSortType sort, CustomUserDetails user);
+    Page<ReviewDTO> getAllReviewsByFoodIdPaged(Long foodId, int pageNo, ReviewSortType sort, CustomUserDetails user, boolean hasImage);
 
     void modifyReview(Long reviewId, CreateReviewDTO dto);
 

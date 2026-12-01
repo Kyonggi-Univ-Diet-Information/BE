@@ -99,10 +99,11 @@ public class ReviewController implements ReviewControllerDocs {
                                              @PathVariable("foodId") Long foodId,
                                              @RequestParam(name = "pageNo", defaultValue = "0") int pageNo,
                                              @RequestParam(name = "sort", required = false) String sort,
+                                             @RequestParam(name = "hasImage", defaultValue = "false") boolean hasImage,
                                              @AuthenticationPrincipal CustomUserDetails user) {
         try {
             ReviewSortType sortType = ReviewSortType.from(sort);
-            Page<ReviewDTO> page = resolve(type).getAllReviewsByFoodIdPaged(foodId, pageNo, sortType, user);
+            Page<ReviewDTO> page = resolve(type).getAllReviewsByFoodIdPaged(foodId, pageNo, sortType, user, hasImage);
             return ResponseEntity.ok(page);
         } catch (IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid restaurant type: " + type);

@@ -142,9 +142,14 @@ public class DietFoodReviewService
     }
 
     @Override
-    public Page<ReviewDTO> getAllReviewsByFoodIdPaged(Long foodId, int pageNo, ReviewSortType sort, CustomUserDetails user) {
+    public Page<ReviewDTO> getAllReviewsByFoodIdPaged(Long foodId, int pageNo, ReviewSortType sort, CustomUserDetails user, boolean hasImage) {
         Pageable pageable = super.buildPageable(pageNo, sort);
-        Page<DietFoodReview> reviews = dietFoodReviewRepository.findAllByDietFoodId(foodId, pageable);
+        Page<DietFoodReview> reviews;
+        if (hasImage) {
+            reviews = dietFoodReviewRepository.findAllByDietFoodIdWithImage(foodId, pageable);
+        } else {
+            reviews = dietFoodReviewRepository.findAllByDietFoodId(foodId, pageable);
+        }
         return super.toPagedDTO(reviews, pageNo, user);
     }
 

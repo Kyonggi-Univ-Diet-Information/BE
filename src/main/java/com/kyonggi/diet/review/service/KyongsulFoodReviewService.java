@@ -256,22 +256,29 @@ public class KyongsulFoodReviewService
     }
 
     @Override
-    public Page<ReviewDTO> getAllReviewsByFoodIdPaged(Long foodId, int pageNo, ReviewSortType sort, CustomUserDetails user) {
+    public Page<ReviewDTO> getAllReviewsByFoodIdPaged(Long foodId, int pageNo, ReviewSortType sort, CustomUserDetails user, boolean hasImage) {
         Pageable pageable = super.buildPageable(pageNo, sort);
         Page<KyongsulFoodReview> reviews;
 
         if (user == null) {
-            reviews = kyongsulFoodReviewRepository.findAllByKyongsulFoodId(foodId, pageable);
+            if (hasImage) {
+                reviews = kyongsulFoodReviewRepository.findAllByKyongsulFoodIdWithImage(foodId, pageable);
+            } else {
+                reviews = kyongsulFoodReviewRepository.findAllByKyongsulFoodId(foodId, pageable);
+            }
             return super.toPagedDTO(reviews, pageNo, null);
         }
 
         List<Long> blockedIds = blockService.getBlockedMemberIds(user.getMemberId());
 
-        if (blockedIds.isEmpty()) {
+        if (hasImage) {
+            reviews = blockedIds.isEmpty()
+                    ? kyongsulFoodReviewRepository.findAllByKyongsulFoodIdWithImage(foodId, pageable)
+                    : kyongsulFoodReviewRepository.findAllExcludeBlockedWithImage(foodId, blockedIds, pageable);
+        } else if (blockedIds.isEmpty()) {
             reviews = kyongsulFoodReviewRepository.findAllByKyongsulFoodId(foodId, pageable);
         } else {
-            reviews = kyongsulFoodReviewRepository
-                    .findAllExcludeBlocked(foodId, blockedIds, pageable);
+            reviews = kyongsulFoodReviewRepository.findAllExcludeBlocked(foodId, blockedIds, pageable);
         }
 
         return super.toPagedDTO(reviews, pageNo, user);

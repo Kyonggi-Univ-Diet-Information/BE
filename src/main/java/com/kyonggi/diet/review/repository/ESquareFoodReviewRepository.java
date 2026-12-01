@@ -54,6 +54,23 @@ public interface ESquareFoodReviewRepository extends JpaRepository<ESquareFoodRe
             Pageable pageable
     );
 
+    @Query("select r from ESquareFoodReview r where r.eSquareFood.id = :foodId " +
+           "and exists (select 1 from ESquareFoodReviewImage i where i.review = r)")
+    Page<ESquareFoodReview> findAllByESquareFoodIdWithImage(@Param("foodId") Long foodId, Pageable pageable);
+
+    @Query("""
+                select r
+                from ESquareFoodReview r
+                where r.eSquareFood.id = :foodId
+                  and (:blockedIds is null or r.member.id not in :blockedIds)
+                  and exists (select 1 from ESquareFoodReviewImage i where i.review = r)
+            """)
+    Page<ESquareFoodReview> findAllExcludeBlockedWithImage(
+            @Param("foodId") Long foodId,
+            @Param("blockedIds") List<Long> blockedIds,
+            Pageable pageable
+    );
+
     List<ESquareFoodReview> findAllByMember(MemberEntity member);
 
     Page<ESquareFoodReview> findAllByMember(MemberEntity member, Pageable pageable);

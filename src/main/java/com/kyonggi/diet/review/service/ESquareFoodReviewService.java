@@ -264,22 +264,29 @@ public class ESquareFoodReviewService
     }
 
     @Override
-    public Page<ReviewDTO> getAllReviewsByFoodIdPaged(Long foodId, int pageNo, ReviewSortType sort, CustomUserDetails user) {
+    public Page<ReviewDTO> getAllReviewsByFoodIdPaged(Long foodId, int pageNo, ReviewSortType sort, CustomUserDetails user, boolean hasImage) {
         Pageable pageable = super.buildPageable(pageNo, sort);
         Page<ESquareFoodReview> reviews;
 
         if (user == null) {
-            reviews = esquareFoodReviewRepository.findAllByESquareFoodId(foodId, pageable);
+            if (hasImage) {
+                reviews = esquareFoodReviewRepository.findAllByESquareFoodIdWithImage(foodId, pageable);
+            } else {
+                reviews = esquareFoodReviewRepository.findAllByESquareFoodId(foodId, pageable);
+            }
             return super.toPagedDTO(reviews, pageNo, null);
         }
 
         List<Long> blockedIds = blockService.getBlockedMemberIds(user.getMemberId());
 
-        if (blockedIds.isEmpty()) {
+        if (hasImage) {
+            reviews = blockedIds.isEmpty()
+                    ? esquareFoodReviewRepository.findAllByESquareFoodIdWithImage(foodId, pageable)
+                    : esquareFoodReviewRepository.findAllExcludeBlockedWithImage(foodId, blockedIds, pageable);
+        } else if (blockedIds.isEmpty()) {
             reviews = esquareFoodReviewRepository.findAllByESquareFoodId(foodId, pageable);
         } else {
-            reviews = esquareFoodReviewRepository
-                    .findAllExcludeBlocked(foodId, blockedIds, pageable);
+            reviews = esquareFoodReviewRepository.findAllExcludeBlocked(foodId, blockedIds, pageable);
         }
 
         return super.toPagedDTO(reviews, pageNo, user);

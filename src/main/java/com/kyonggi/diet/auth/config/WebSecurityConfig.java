@@ -57,6 +57,7 @@ public class WebSecurityConfig {
                                 "/api/review/*/average/*","/api/review/*/one/*", "/api/review/*/paged/*",
                                 "/api/review/*/all/*", "/api/review/top5-recent",
                                 "/api/review/favorite/*/count/*", "/api/review/report/reasons",
+                                "/api/review/*/image-count/*",
 
                                 // Diet Content API
                                 "/api/diet-content/dormitory/dow/*", "api/diet-content/dormitory",

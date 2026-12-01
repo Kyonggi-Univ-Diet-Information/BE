@@ -30,6 +30,10 @@ public interface SallyBoxFoodReviewRepository extends JpaRepository<SallyBoxFood
     @Query("select count(r) from SallyBoxFoodReview r where r.sallyBoxFood.id = :id")
     int getSallyBoxReviewCount(@Param("id") Long id);
 
+    @Query("select count(r) from SallyBoxFoodReview r where r.sallyBoxFood.id = :id " +
+           "and exists (select 1 from SallyBoxFoodReviewImage i where i.review = r)")
+    int getSallyBoxImageReviewCount(@Param("id") Long id);
+
     @Query("select r.sallyBoxFood.id, r.sallyBoxFood.name, r.sallyBoxFood.nameEn from SallyBoxFoodReview r where r.sallyBoxFood.id = :id")
     Optional<Object[]> findNameBySallyBoxFoodId(@Param("id") Long id);
 

@@ -224,6 +224,11 @@ public class KyongsulFoodReviewService
     }
 
     @Override
+    public int getImageReviewCount(Long foodId) {
+        return kyongsulFoodReviewRepository.getKyongsulImageReviewCount(foodId);
+    }
+
+    @Override
     public List<ForTopReviewDTO> getRecentTop5() {
         return super.mapTopReviewResults(kyongsulFoodReviewRepository.find5KyongsulFoodReviewsRecent(PageRequest.of(0, 5)));
     }

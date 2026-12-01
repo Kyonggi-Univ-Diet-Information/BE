@@ -229,6 +229,11 @@ public class SallyBoxFoodReviewService
     }
 
     @Override
+    public int getImageReviewCount(Long foodId) {
+        return sallyBoxFoodReviewRepository.getSallyBoxImageReviewCount(foodId);
+    }
+
+    @Override
     public List<ForTopReviewDTO> getRecentTop5() {
         return super.mapTopReviewResults(sallyBoxFoodReviewRepository.find5SallyBoxFoodReviewsRecent(PageRequest.of(0, 5)));
     }

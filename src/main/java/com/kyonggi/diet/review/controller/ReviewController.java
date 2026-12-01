@@ -185,7 +185,6 @@ public class ReviewController implements ReviewControllerDocs {
         }
     }
 
-    /** 사진 리뷰 개수 조회 */
     @GetMapping("/{type}/image-count/{foodId}")
     public ResponseEntity<?> imageCount(@PathVariable("type") RestaurantType type,
                                         @PathVariable("foodId") Long foodId) {

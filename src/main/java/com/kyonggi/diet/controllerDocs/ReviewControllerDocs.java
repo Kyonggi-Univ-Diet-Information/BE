@@ -130,7 +130,6 @@ public interface ReviewControllerDocs {
             @PathVariable Long foodId
     );
 
-    // ---------------------- 사진 리뷰 개수 ----------------------
     @Operation(summary = "음식별 사진 리뷰 개수", description = "해당 음식에 달린 이미지 첨부 리뷰 총 개수를 조회합니다.")
     @ApiResponse(responseCode = "200", description = "사진 리뷰 개수 조회 성공")
     @GetMapping("/image-count/{foodId}")

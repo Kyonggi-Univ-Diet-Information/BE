@@ -150,10 +150,9 @@ public class DietFoodReviewService
         } else {
             reviews = dietFoodReviewRepository.findAllByDietFoodId(foodId, pageable);
         }
-        Long bestReviewId = favoriteDietFoodReviewRepository
-                .findBestReviewIdByDietFoodId(foodId, PageRequest.of(0, 1))
-                .stream().findFirst().orElse(null);
-        return super.toPagedDTO(reviews, pageNo, user, bestReviewId);
+        Set<Long> bestReviewIds = super.resolveBestReviewIds(
+                favoriteDietFoodReviewRepository.findBestReviewCandidatesByDietFoodId(foodId));
+        return super.toPagedDTO(reviews, pageNo, user, bestReviewIds, sort == null);
     }
 
     @Override

@@ -106,7 +106,7 @@ public class FavoriteFoodController {
 
         String email = extractEmail(token);
         if (email == null) {
-            return unauthorized();
+            return ResponseEntity.ok(new FavoriteFoodToggleResponse(false));
         }
 
         FavoriteFoodService service = serviceMap.get(restaurantType);

@@ -317,15 +317,19 @@ class FavoriteFoodControllerTest {
         assertThat(body.get("favorited").asBoolean()).isFalse();
     }
 
-    /** T12: 비인증 사용자가 단건 여부 조회하면 401이어야 한다 */
+    /** T12: 비인증 사용자가 단건 여부 조회하면 200 + favorited=false이어야 한다 */
     @Test
-    @DisplayName("T12: 비인증 단건 여부 조회 → 401")
-    void T12_비인증_단건_여부_401() throws Exception {
+    @DisplayName("T12: 비인증 단건 여부 조회 → 200 + favorited=false")
+    void T12_비인증_단건_여부_false() throws Exception {
         // given: Authorization 헤더 없음
         // when
-        mvc.perform(get("/api/my-page/favorite-foods/KYONGSUL/" + kyongsulFoodId + "/status"))
+        MvcResult result = mvc.perform(get("/api/my-page/favorite-foods/KYONGSUL/" + kyongsulFoodId + "/status"))
                 // then
-                .andExpect(status().isUnauthorized());
+                .andExpect(status().isOk())
+                .andReturn();
+
+        JsonNode body = om.readTree(result.getResponse().getContentAsString());
+        assertThat(body.get("favorited").asBoolean()).isFalse();
     }
 
     // ==================== [중복 방지] ====================

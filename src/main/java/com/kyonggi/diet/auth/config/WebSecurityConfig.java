@@ -55,7 +55,7 @@ public class WebSecurityConfig {
                                 "/api/review/*/reviews/top5-rating","/api/review/*/reviews/top5-recent",
                                 "/api/review/*/count/*","/api/review/*/rating-count/*",
                                 "/api/review/*/average/*","/api/review/*/one/*", "/api/review/*/paged/*",
-                                "/api/review/*/all/*", "/api/review/top5-recent",
+                                "/api/review/*/all/*", "/api/review/top5-recent", "/api/review/recent",
                                 "/api/review/favorite/*/count/*", "/api/review/report/reasons",
                                 "/api/review/*/image-count/*",
 

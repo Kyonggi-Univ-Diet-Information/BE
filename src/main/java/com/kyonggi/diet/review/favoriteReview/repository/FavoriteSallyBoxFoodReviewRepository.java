@@ -32,6 +32,16 @@ public interface FavoriteSallyBoxFoodReviewRepository extends JpaRepository<Favo
             """)
     List<Object[]> findTop5SallyBoxByMostFavorited(Pageable pageable);
 
+    @Query("""
+        SELECT r.id FROM SallyBoxFoodReview r
+        LEFT JOIN FavoriteSallyBoxFoodReview fr ON fr.sallyBoxFoodReview = r
+        WHERE r.sallyBoxFood.id = :foodId
+        GROUP BY r.id
+        HAVING COUNT(fr.id) >= 3
+        ORDER BY COUNT(fr.id) DESC, r.id ASC
+    """)
+    List<Long> findBestReviewIdBySallyBoxFoodId(@Param("foodId") Long foodId, Pageable pageable);
+
     List<FavoriteSallyBoxFoodReview> findAllByMember(MemberEntity member);
 
     Page<FavoriteSallyBoxFoodReview> findAllByMember(MemberEntity member, Pageable pageable);

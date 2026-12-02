@@ -32,6 +32,16 @@ public interface FavoriteKyongsulFoodReviewRepository extends JpaRepository<Favo
     """)
     List<Object[]> findTop5KyongsulByMostFavorited(Pageable pageable);
 
+    @Query("""
+        SELECT r.id FROM KyongsulFoodReview r
+        LEFT JOIN FavoriteKyongsulFoodReview fr ON fr.kyongsulFoodReview = r
+        WHERE r.kyongsulFood.id = :foodId
+        GROUP BY r.id
+        HAVING COUNT(fr.id) >= 3
+        ORDER BY COUNT(fr.id) DESC, r.id ASC
+    """)
+    List<Long> findBestReviewIdByKyongsulFoodId(@Param("foodId") Long foodId, Pageable pageable);
+
     List<FavoriteKyongsulFoodReview> findAllByMember(MemberEntity member);
 
     Page<FavoriteKyongsulFoodReview> findAllByMember(MemberEntity member, Pageable pageable);

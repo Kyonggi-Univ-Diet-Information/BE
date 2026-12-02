@@ -273,13 +273,17 @@ public class ESquareFoodReviewService
         Pageable pageable = super.buildPageable(pageNo, sort);
         Page<ESquareFoodReview> reviews;
 
+        Long bestReviewId = favoriteESquareFoodReviewRepository
+                .findBestReviewIdByESquareFoodId(foodId, PageRequest.of(0, 1))
+                .stream().findFirst().orElse(null);
+
         if (user == null) {
             if (hasImage) {
                 reviews = esquareFoodReviewRepository.findAllByESquareFoodIdWithImage(foodId, pageable);
             } else {
                 reviews = esquareFoodReviewRepository.findAllByESquareFoodId(foodId, pageable);
             }
-            return super.toPagedDTO(reviews, pageNo, null);
+            return super.toPagedDTO(reviews, pageNo, null, bestReviewId);
         }
 
         List<Long> blockedIds = blockService.getBlockedMemberIds(user.getMemberId());
@@ -294,6 +298,6 @@ public class ESquareFoodReviewService
             reviews = esquareFoodReviewRepository.findAllExcludeBlocked(foodId, blockedIds, pageable);
         }
 
-        return super.toPagedDTO(reviews, pageNo, user);
+        return super.toPagedDTO(reviews, pageNo, user, bestReviewId);
     }
 }

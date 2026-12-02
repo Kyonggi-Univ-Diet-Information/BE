@@ -265,13 +265,17 @@ public class KyongsulFoodReviewService
         Pageable pageable = super.buildPageable(pageNo, sort);
         Page<KyongsulFoodReview> reviews;
 
+        Long bestReviewId = favoriteKyongsulFoodReviewRepository
+                .findBestReviewIdByKyongsulFoodId(foodId, PageRequest.of(0, 1))
+                .stream().findFirst().orElse(null);
+
         if (user == null) {
             if (hasImage) {
                 reviews = kyongsulFoodReviewRepository.findAllByKyongsulFoodIdWithImage(foodId, pageable);
             } else {
                 reviews = kyongsulFoodReviewRepository.findAllByKyongsulFoodId(foodId, pageable);
             }
-            return super.toPagedDTO(reviews, pageNo, null);
+            return super.toPagedDTO(reviews, pageNo, null, bestReviewId);
         }
 
         List<Long> blockedIds = blockService.getBlockedMemberIds(user.getMemberId());
@@ -286,6 +290,6 @@ public class KyongsulFoodReviewService
             reviews = kyongsulFoodReviewRepository.findAllExcludeBlocked(foodId, blockedIds, pageable);
         }
 
-        return super.toPagedDTO(reviews, pageNo, user);
+        return super.toPagedDTO(reviews, pageNo, user, bestReviewId);
     }
 }

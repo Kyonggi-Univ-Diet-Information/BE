@@ -140,13 +140,15 @@ public interface ReviewControllerDocs {
             @PathVariable Long foodId
     );
 
-    // ---------------------- 최신순 TOP5 ----------------------
-    @Operation(summary = "최신 리뷰 TOP5", description = "가장 최근에 작성된 리뷰 5개를 조회합니다.")
+    // ---------------------- 최신순 리뷰 페이징 ----------------------
+    @Operation(summary = "최신 리뷰 페이징 조회", description = "가장 최근에 작성된 리뷰를 페이지 단위로 조회합니다. pageNo는 0부터 시작합니다.")
     @ApiResponse(responseCode = "200", description = "조회 성공")
-    @GetMapping("/reviews/top5-recent")
+    @GetMapping("/reviews/recent")
     ResponseEntity<?> recent(
             @Parameter(name = "type", description = "식당 종류", in = ParameterIn.PATH)
-            @PathVariable RestaurantType type
+            @PathVariable RestaurantType type,
+            @Parameter(name = "pageNo", description = "페이지 번호 (0부터 시작)", in = ParameterIn.QUERY)
+            @RequestParam(name = "pageNo", defaultValue = "0") int pageNo
     );
 
     // ---------------------- 평점순 TOP5 ----------------------
@@ -192,10 +194,12 @@ public interface ReviewControllerDocs {
 
 
     @Operation(
-            summary = "최신 리뷰 Top5 조회(version2)",
-            description = "경슐랭, 이스퀘어, 샐리박스 전체 식당을 통합하여 가장 최신 리뷰 5개를 조회합니다"
+            summary = "최신 리뷰 페이징 조회(version2)",
+            description = "경슐랭, 이스퀘어, 샐리박스 전체 식당을 통합하여 가장 최신 리뷰를 페이지 단위로 조회합니다. pageNo는 0부터 시작합니다."
     )
-    ResponseEntity<?> getTop5RecentReviews(@AuthenticationPrincipal CustomUserDetails user);
+    ResponseEntity<?> getTop5RecentReviews(@AuthenticationPrincipal CustomUserDetails user,
+                                           @Parameter(name = "pageNo", description = "페이지 번호 (0부터 시작)", in = ParameterIn.QUERY)
+                                           @RequestParam(name = "pageNo", defaultValue = "0") int pageNo);
 
     // ---------------------- 신고 사유 목록 조회 ----------------------
     @Operation(

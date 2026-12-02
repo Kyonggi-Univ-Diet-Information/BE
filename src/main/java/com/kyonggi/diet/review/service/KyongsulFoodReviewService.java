@@ -229,8 +229,8 @@ public class KyongsulFoodReviewService
     }
 
     @Override
-    public List<ForTopReviewDTO> getRecentTop5() {
-        return super.mapTopReviewResults(kyongsulFoodReviewRepository.find5KyongsulFoodReviewsRecent(PageRequest.of(0, 5)));
+    public List<ForTopReviewDTO> getRecentPaged(int pageNo) {
+        return super.mapTopReviewResults(kyongsulFoodReviewRepository.find5KyongsulFoodReviewsRecent(PageRequest.of(pageNo, 10)));
     }
 
     @Override

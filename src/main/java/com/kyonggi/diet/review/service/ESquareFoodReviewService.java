@@ -237,8 +237,8 @@ public class ESquareFoodReviewService
     }
 
     @Override
-    public List<ForTopReviewDTO> getRecentTop5() {
-        return super.mapTopReviewResults(esquareFoodReviewRepository.find5ESquareFoodReviewsRecent(PageRequest.of(0, 5)));
+    public List<ForTopReviewDTO> getRecentPaged(int pageNo) {
+        return super.mapTopReviewResults(esquareFoodReviewRepository.find5ESquareFoodReviewsRecent(PageRequest.of(pageNo, 10)));
     }
 
     @Override

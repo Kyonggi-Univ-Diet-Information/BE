@@ -196,12 +196,13 @@ public class ReviewController implements ReviewControllerDocs {
     }
 
     /**
-     * 최신 TOP5 리뷰 Version 2. 식당 전체
+     * 최신 리뷰 페이징 Version 2. 식당 전체
      */
-    @GetMapping("/top5-recent")
-    public ResponseEntity<?> getTop5RecentReviews(@AuthenticationPrincipal CustomUserDetails user) {
+    @GetMapping("/recent")
+    public ResponseEntity<?> getTop5RecentReviews(@AuthenticationPrincipal CustomUserDetails user,
+                                                  @RequestParam(name = "pageNo", defaultValue = "0") int pageNo) {
         try {
-            List<RecentReviewDTO> result = eTCReviewService.getRecentTop5(user);
+            List<RecentReviewDTO> result = eTCReviewService.getRecentPaged(user, pageNo);
 
             if (result == null || result.isEmpty()) {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND)
@@ -215,17 +216,18 @@ public class ReviewController implements ReviewControllerDocs {
                     .body(Map.of("error", "ENUM 매핑 실패"));
 
         } catch (Exception e) {
-            log.error("top5-recent 조회 중 오류 발생", e);
+            log.error("recent 리뷰 조회 중 오류 발생", e);
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(Map.of("error", "요청 처리 중 오류가 발생했습니다."));
         }
     }
 
-    /** 최신 TOP5 리뷰 */
-    @GetMapping("/{type}/reviews/top5-recent")
-    public ResponseEntity<?> recent(@PathVariable("type") RestaurantType type) {
+    /** 최신 리뷰 페이징 */
+    @GetMapping("/{type}/reviews/recent")
+    public ResponseEntity<?> recent(@PathVariable("type") RestaurantType type,
+                                    @RequestParam(name = "pageNo", defaultValue = "0") int pageNo) {
         try {
-            return ResponseEntity.ok(resolve(type).getRecentTop5());
+            return ResponseEntity.ok(resolve(type).getRecentPaged(pageNo));
         } catch (IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid restaurant type: " + type);
         }

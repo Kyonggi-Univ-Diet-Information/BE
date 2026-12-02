@@ -241,8 +241,8 @@ public class DietFoodReviewService
     }
 
     @Override
-    public List<ForTopReviewDTO> getRecentTop5() {
-        return super.mapTopReviewResults(dietFoodReviewRepository.find5DietFoodReviewsRecent(PageRequest.of(0, 5)));
+    public List<ForTopReviewDTO> getRecentPaged(int pageNo) {
+        return super.mapTopReviewResults(dietFoodReviewRepository.find5DietFoodReviewsRecent(PageRequest.of(pageNo, 10)));
     }
 
     @Override

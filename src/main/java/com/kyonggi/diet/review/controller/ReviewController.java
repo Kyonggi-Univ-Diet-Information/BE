@@ -198,7 +198,7 @@ public class ReviewController implements ReviewControllerDocs {
     /**
      * 최신 리뷰 페이징 Version 2. 식당 전체
      */
-    @GetMapping("/recent")
+    @GetMapping({"/recent", "/top5-recent"})
     public ResponseEntity<?> getTop5RecentReviews(@AuthenticationPrincipal CustomUserDetails user,
                                                   @RequestParam(name = "pageNo", defaultValue = "0") int pageNo) {
         try {
@@ -223,7 +223,7 @@ public class ReviewController implements ReviewControllerDocs {
     }
 
     /** 최신 리뷰 페이징 */
-    @GetMapping("/{type}/reviews/recent")
+    @GetMapping({"/{type}/reviews/recent", "/{type}/reviews/top5-recent"})
     public ResponseEntity<?> recent(@PathVariable("type") RestaurantType type,
                                     @RequestParam(name = "pageNo", defaultValue = "0") int pageNo) {
         try {

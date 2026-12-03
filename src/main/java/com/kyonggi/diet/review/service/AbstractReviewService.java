@@ -11,10 +11,7 @@ import com.kyonggi.diet.review.image.dto.ReviewImageDTO;
 import com.kyonggi.diet.review.ReviewSortType;
 import lombok.NoArgsConstructor;
 import org.modelmapper.ModelMapper;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.*;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -159,15 +156,28 @@ public abstract class AbstractReviewService<R extends Review, ID> {
         return page.map(r -> mapToReviewDTO(r, user));
     }
 
-    protected Page<ReviewDTO> toPagedDTO(Page<R> page, int pageNo, CustomUserDetails user, Long bestReviewId) {
-        if (page.isEmpty()) {
-            return Page.empty(PageRequest.of(pageNo, 10));
-        }
-        return page.map(r -> {
-            ReviewDTO dto = mapToReviewDTO(r, user);
-            dto.setBestReview(bestReviewId != null && bestReviewId.equals(extractId(r)));
-            return dto;
-        });
+    /**
+     * candidates: [reviewId, favoriteCount] 행 목록 (HAVING count >= 3, ORDER BY count DESC)
+     * 최다 count와 동일한 모든 리뷰 ID를 best로 반환 (동률 처리)
+     */
+    protected List<Long> resolveBestReviewIds(List<Object[]> candidates) {
+        if (candidates.isEmpty()) return List.of();
+        long maxCount = ((Number) candidates.get(0)[1]).longValue();
+        return candidates.stream()
+                .filter(row -> ((Number) row[1]).longValue() == maxCount)
+                .map(row -> ((Number) row[0]).longValue())
+                .collect(Collectors.toList());
+    }
+
+    protected List<ReviewDTO> buildBestReviews(List<Long> bestReviewIds, CustomUserDetails user) {
+        if (bestReviewIds.isEmpty()) return List.of();
+        Map<Long, R> byId = getRepository().findAllById(bestReviewIds).stream()
+                .collect(Collectors.toMap(r -> (Long) extractId(r), r -> r));
+        return bestReviewIds.stream()
+                .map(byId::get)
+                .filter(Objects::nonNull)
+                .map(r -> mapToReviewDTO(r, user))
+                .collect(Collectors.toList());
     }
 
     protected Page<ReviewDTO> toPagedDTO(Page<R> page, int pageNo) {

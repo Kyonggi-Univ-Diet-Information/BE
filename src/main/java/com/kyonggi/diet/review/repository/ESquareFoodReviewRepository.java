@@ -75,6 +75,45 @@ public interface ESquareFoodReviewRepository extends JpaRepository<ESquareFoodRe
             Pageable pageable
     );
 
+    @Query("select r from ESquareFoodReview r where r.eSquareFood.id = :foodId and r.id not in :excludeIds")
+    Page<ESquareFoodReview> findAllByESquareFoodIdExcluding(
+            @Param("foodId") Long foodId,
+            @Param("excludeIds") List<Long> excludeIds,
+            Pageable pageable);
+
+    @Query("select r from ESquareFoodReview r where r.eSquareFood.id = :foodId " +
+           "and r.id not in :excludeIds " +
+           "and exists (select 1 from ESquareFoodReviewImage i where i.review = r)")
+    Page<ESquareFoodReview> findAllByESquareFoodIdWithImageExcluding(
+            @Param("foodId") Long foodId,
+            @Param("excludeIds") List<Long> excludeIds,
+            Pageable pageable);
+
+    @Query("""
+        select r from ESquareFoodReview r
+        where r.eSquareFood.id = :foodId
+          and r.id not in :excludeIds
+          and (:blockedIds is null or r.member.id not in :blockedIds)
+    """)
+    Page<ESquareFoodReview> findAllExcludeBlockedExcluding(
+            @Param("foodId") Long foodId,
+            @Param("excludeIds") List<Long> excludeIds,
+            @Param("blockedIds") List<Long> blockedIds,
+            Pageable pageable);
+
+    @Query("""
+        select r from ESquareFoodReview r
+        where r.eSquareFood.id = :foodId
+          and r.id not in :excludeIds
+          and (:blockedIds is null or r.member.id not in :blockedIds)
+          and exists (select 1 from ESquareFoodReviewImage i where i.review = r)
+    """)
+    Page<ESquareFoodReview> findAllExcludeBlockedWithImageExcluding(
+            @Param("foodId") Long foodId,
+            @Param("excludeIds") List<Long> excludeIds,
+            @Param("blockedIds") List<Long> blockedIds,
+            Pageable pageable);
+
     List<ESquareFoodReview> findAllByMember(MemberEntity member);
 
     Page<ESquareFoodReview> findAllByMember(MemberEntity member, Pageable pageable);

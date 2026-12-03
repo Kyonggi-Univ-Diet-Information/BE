@@ -92,7 +92,7 @@ public class ReviewController implements ReviewControllerDocs {
         }
     }
 
-    /** 리뷰 페이징 조회 */
+    /** 리뷰 페이징 조회 (v1) */
     @GetMapping("/{type}/paged/{foodId}")
     public ResponseEntity<?> getPagedReviews(@PathVariable("type") RestaurantType type,
                                              @PathVariable("foodId") Long foodId,
@@ -100,6 +100,23 @@ public class ReviewController implements ReviewControllerDocs {
                                              @RequestParam(name = "sort", required = false) String sort,
                                              @RequestParam(name = "hasImage", defaultValue = "false") boolean hasImage,
                                              @AuthenticationPrincipal CustomUserDetails user) {
+        try {
+            ReviewSortType sortType = ReviewSortType.from(sort);
+            PagedReviewResponse response = resolve(type).getAllReviewsByFoodIdPaged(foodId, pageNo, sortType, user, hasImage);
+            return ResponseEntity.ok(response.getReviews());
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid restaurant type: " + type);
+        }
+    }
+
+    /** 리뷰 페이징 조회 (v2) - 베스트 리뷰 별도 포함 */
+    @GetMapping("/v2/{type}/paged/{foodId}")
+    public ResponseEntity<?> getPagedReviewsV2(@PathVariable("type") RestaurantType type,
+                                               @PathVariable("foodId") Long foodId,
+                                               @RequestParam(name = "pageNo", defaultValue = "0") int pageNo,
+                                               @RequestParam(name = "sort", required = false) String sort,
+                                               @RequestParam(name = "hasImage", defaultValue = "false") boolean hasImage,
+                                               @AuthenticationPrincipal CustomUserDetails user) {
         try {
             ReviewSortType sortType = ReviewSortType.from(sort);
             PagedReviewResponse response = resolve(type).getAllReviewsByFoodIdPaged(foodId, pageNo, sortType, user, hasImage);

@@ -18,7 +18,6 @@ import io.swagger.v3.oas.annotations.Operation;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.domain.Page;
 import org.springframework.http.*;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -103,8 +102,8 @@ public class ReviewController implements ReviewControllerDocs {
                                              @AuthenticationPrincipal CustomUserDetails user) {
         try {
             ReviewSortType sortType = ReviewSortType.from(sort);
-            Page<ReviewDTO> page = resolve(type).getAllReviewsByFoodIdPaged(foodId, pageNo, sortType, user, hasImage);
-            return ResponseEntity.ok(page);
+            PagedReviewResponse response = resolve(type).getAllReviewsByFoodIdPaged(foodId, pageNo, sortType, user, hasImage);
+            return ResponseEntity.ok(response);
         } catch (IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid restaurant type: " + type);
         }

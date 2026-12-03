@@ -8,6 +8,7 @@ import com.kyonggi.diet.member.MemberEntity;
 import com.kyonggi.diet.member.service.MemberService;
 import com.kyonggi.diet.review.DTO.CreateReviewDTO;
 import com.kyonggi.diet.review.DTO.ForTopReviewDTO;
+import com.kyonggi.diet.review.DTO.PagedReviewResponse;
 import com.kyonggi.diet.review.DTO.ReviewDTO;
 import com.kyonggi.diet.review.ReviewSortType;
 import com.kyonggi.diet.review.domain.ESquareFoodReview;
@@ -269,34 +270,36 @@ public class ESquareFoodReviewService
     }
 
     @Override
-    public Page<ReviewDTO> getAllReviewsByFoodIdPaged(Long foodId, int pageNo, ReviewSortType sort, CustomUserDetails user, boolean hasImage) {
+    public PagedReviewResponse getAllReviewsByFoodIdPaged(Long foodId, int pageNo, ReviewSortType sort, CustomUserDetails user, boolean hasImage) {
         Pageable pageable = super.buildPageable(pageNo, sort);
-        Page<ESquareFoodReview> reviews;
-
-        Set<Long> bestReviewIds = super.resolveBestReviewIds(
+        List<Long> bestReviewIds = super.resolveBestReviewIds(
                 favoriteESquareFoodReviewRepository.findBestReviewCandidatesByESquareFoodId(foodId));
+        List<ReviewDTO> bestReviews = super.buildBestReviews(bestReviewIds, user);
 
-        if (user == null) {
+        List<Long> blockedIds = (user == null) ? List.of() : blockService.getBlockedMemberIds(user.getMemberId());
+
+        Page<ESquareFoodReview> reviews;
+        if (bestReviewIds.isEmpty()) {
             if (hasImage) {
-                reviews = esquareFoodReviewRepository.findAllByESquareFoodIdWithImage(foodId, pageable);
+                reviews = blockedIds.isEmpty()
+                        ? esquareFoodReviewRepository.findAllByESquareFoodIdWithImage(foodId, pageable)
+                        : esquareFoodReviewRepository.findAllExcludeBlockedWithImage(foodId, blockedIds, pageable);
             } else {
-                reviews = esquareFoodReviewRepository.findAllByESquareFoodId(foodId, pageable);
+                reviews = blockedIds.isEmpty()
+                        ? esquareFoodReviewRepository.findAllByESquareFoodId(foodId, pageable)
+                        : esquareFoodReviewRepository.findAllExcludeBlocked(foodId, blockedIds, pageable);
             }
-            return super.toPagedDTO(reviews, pageNo, null, bestReviewIds, sort == null);
-        }
-
-        List<Long> blockedIds = blockService.getBlockedMemberIds(user.getMemberId());
-
-        if (hasImage) {
-            reviews = blockedIds.isEmpty()
-                    ? esquareFoodReviewRepository.findAllByESquareFoodIdWithImage(foodId, pageable)
-                    : esquareFoodReviewRepository.findAllExcludeBlockedWithImage(foodId, blockedIds, pageable);
-        } else if (blockedIds.isEmpty()) {
-            reviews = esquareFoodReviewRepository.findAllByESquareFoodId(foodId, pageable);
         } else {
-            reviews = esquareFoodReviewRepository.findAllExcludeBlocked(foodId, blockedIds, pageable);
+            if (hasImage) {
+                reviews = blockedIds.isEmpty()
+                        ? esquareFoodReviewRepository.findAllByESquareFoodIdWithImageExcluding(foodId, bestReviewIds, pageable)
+                        : esquareFoodReviewRepository.findAllExcludeBlockedWithImageExcluding(foodId, bestReviewIds, blockedIds, pageable);
+            } else {
+                reviews = blockedIds.isEmpty()
+                        ? esquareFoodReviewRepository.findAllByESquareFoodIdExcluding(foodId, bestReviewIds, pageable)
+                        : esquareFoodReviewRepository.findAllExcludeBlockedExcluding(foodId, bestReviewIds, blockedIds, pageable);
+            }
         }
-
-        return super.toPagedDTO(reviews, pageNo, user, bestReviewIds, sort == null);
+        return new PagedReviewResponse(bestReviews, super.toPagedDTO(reviews, pageNo, user));
     }
 }

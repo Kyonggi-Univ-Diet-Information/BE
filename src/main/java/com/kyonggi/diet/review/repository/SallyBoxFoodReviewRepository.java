@@ -74,6 +74,45 @@ public interface SallyBoxFoodReviewRepository extends JpaRepository<SallyBoxFood
             Pageable pageable
     );
 
+    @Query("select r from SallyBoxFoodReview r where r.sallyBoxFood.id = :foodId and r.id not in :excludeIds")
+    Page<SallyBoxFoodReview> findAllBySallyBoxFoodIdExcluding(
+            @Param("foodId") Long foodId,
+            @Param("excludeIds") List<Long> excludeIds,
+            Pageable pageable);
+
+    @Query("select r from SallyBoxFoodReview r where r.sallyBoxFood.id = :foodId " +
+           "and r.id not in :excludeIds " +
+           "and exists (select 1 from SallyBoxFoodReviewImage i where i.review = r)")
+    Page<SallyBoxFoodReview> findAllBySallyBoxFoodIdWithImageExcluding(
+            @Param("foodId") Long foodId,
+            @Param("excludeIds") List<Long> excludeIds,
+            Pageable pageable);
+
+    @Query("""
+        select r from SallyBoxFoodReview r
+        where r.sallyBoxFood.id = :foodId
+          and r.id not in :excludeIds
+          and (:blockedIds is null or r.member.id not in :blockedIds)
+    """)
+    Page<SallyBoxFoodReview> findAllExcludeBlockedExcluding(
+            @Param("foodId") Long foodId,
+            @Param("excludeIds") List<Long> excludeIds,
+            @Param("blockedIds") List<Long> blockedIds,
+            Pageable pageable);
+
+    @Query("""
+        select r from SallyBoxFoodReview r
+        where r.sallyBoxFood.id = :foodId
+          and r.id not in :excludeIds
+          and (:blockedIds is null or r.member.id not in :blockedIds)
+          and exists (select 1 from SallyBoxFoodReviewImage i where i.review = r)
+    """)
+    Page<SallyBoxFoodReview> findAllExcludeBlockedWithImageExcluding(
+            @Param("foodId") Long foodId,
+            @Param("excludeIds") List<Long> excludeIds,
+            @Param("blockedIds") List<Long> blockedIds,
+            Pageable pageable);
+
     List<SallyBoxFoodReview> findAllByMember(MemberEntity member);
 
     Page<SallyBoxFoodReview> findAllByMember(MemberEntity member, Pageable pageable);

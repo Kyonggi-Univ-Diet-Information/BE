@@ -147,7 +147,7 @@ public class DietFoodReviewService
         Pageable pageable = super.buildPageable(pageNo, sort);
         List<Long> bestReviewIds = super.resolveBestReviewIds(
                 favoriteDietFoodReviewRepository.findBestReviewCandidatesByDietFoodId(foodId));
-        List<ReviewDTO> bestReviews = super.buildBestReviews(bestReviewIds, user);
+        List<ReviewDTO> bestReviews = (pageNo == 0) ? super.buildBestReviews(bestReviewIds, user) : List.of();
 
         Page<DietFoodReview> reviews;
         if (bestReviewIds.isEmpty()) {

@@ -274,7 +274,7 @@ public class ESquareFoodReviewService
         Pageable pageable = super.buildPageable(pageNo, sort);
         List<Long> bestReviewIds = super.resolveBestReviewIds(
                 favoriteESquareFoodReviewRepository.findBestReviewCandidatesByESquareFoodId(foodId));
-        List<ReviewDTO> bestReviews = super.buildBestReviews(bestReviewIds, user);
+        List<ReviewDTO> bestReviews = (pageNo == 0) ? super.buildBestReviews(bestReviewIds, user) : List.of();
 
         List<Long> blockedIds = (user == null) ? List.of() : blockService.getBlockedMemberIds(user.getMemberId());
 

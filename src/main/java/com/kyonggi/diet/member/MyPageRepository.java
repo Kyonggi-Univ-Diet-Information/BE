@@ -69,7 +69,7 @@ public class MyPageRepository {
                         COALESCE(fe.liked_count, 0) AS liked_count
                     FROM esquare_food_review efr
                     JOIN tbl_members m ON m.member_id = efr.member_id
-                    JOIN e_square_food ef ON ef.e_square_food_id = efr.e_square_food_id
+                    JOIN esquare_food ef ON ef.e_square_food_id = efr.e_square_food_id
                     LEFT JOIN (
                         SELECT e_square_food_review_id, COUNT(*) AS liked_count
                         FROM favoriteesquare_food_review
@@ -191,7 +191,7 @@ public class MyPageRepository {
                     FROM favoriteesquare_food_review fr
                     JOIN esquare_food_review r ON fr.e_square_food_review_id = r.e_square_food_review_id
                     JOIN tbl_members m ON r.member_id = m.member_id
-                    JOIN e_square_food ef ON ef.e_square_food_id = r.e_square_food_id
+                    JOIN esquare_food ef ON ef.e_square_food_id = r.e_square_food_id
                     LEFT JOIN (
                         SELECT e_square_food_review_id, COUNT(*) AS liked_count
                         FROM favoriteesquare_food_review

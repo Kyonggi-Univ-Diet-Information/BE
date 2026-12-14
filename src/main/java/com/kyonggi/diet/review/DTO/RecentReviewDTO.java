@@ -1,11 +1,17 @@
 package com.kyonggi.diet.review.DTO;
 
 import com.kyonggi.diet.Food.eumer.RestaurantType;
+import com.kyonggi.diet.review.image.dto.ReviewImageDTO;
+import com.kyonggi.diet.review.keyword.KeywordLevel;
 import lombok.AllArgsConstructor;
-import lombok.Getter;
+import lombok.Builder;
+import lombok.Data;
 import lombok.NoArgsConstructor;
 
-@Getter
+import java.util.List;
+
+@Data
+@Builder
 @AllArgsConstructor
 @NoArgsConstructor
 public class RecentReviewDTO {
@@ -17,4 +23,9 @@ public class RecentReviewDTO {
     private String title;
     private String content;
     private String createdAt;
+    private KeywordLevel saltLevel;
+    private KeywordLevel spicyLevel;
+    private KeywordLevel portionLevel;
+    private KeywordLevel valueLevel;
+    private List<ReviewImageDTO> images;
 }

@@ -10,6 +10,12 @@ spring:
     username: sa
     password:
 
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      timeout: 2000ms
+
   jpa:
     hibernate:
       ddl-auto: create-drop   # 테스트마다 스키마 새로 생성
@@ -21,6 +27,33 @@ spring:
     init:
       mode: never
       encoding: UTF-8
+
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ci-dummy
+            client-secret: ci-dummy
+            redirect-uri: https://localhost/auth
+            authorization-grant-type: authorization_code
+          apple:
+            provider: apple
+            client-id: ci-dummy
+            client-secret: ci-dummy
+            authorization-grant-type: authorization_code
+            redirect-uri: https://localhost/auth
+            client-name: ci-dummy
+            client-authentication-method: client_secret_post
+            scope:
+              - email
+              - name
+        provider:
+          apple:
+            authorization-uri: https://appleid.apple.com/auth/authorize
+            token-uri: https://appleid.apple.com/auth/token
+            jwk-set-uri: https://appleid.apple.com/auth/keys
+            user-name-attribute: sub
 
 server:
   port: 8080
@@ -37,21 +70,33 @@ cloud:
   aws:
     s3:
       bucketName:
-        diet: ${BUCKET_NAME}
-        kyongsul: ${KYONGSUL_BUCKET_NAME}
+        diet: ci-dummy
+        kyongsul: ci-dummy
+        eSquare: ci-dummy
+        sallyBox: ci-dummy
+        reviewImage: ci-dummy
     credentials:
-      accessKey: ${ACCESS_KEY}
-      secretKey: ${SECRET_KEY}
-    region.static: ${REGION}
+      accessKey: ci-dummy
+      secretKey: ci-dummy
+    region.static: ap-northeast-2
     stack.auto: false
 
 kakao:
-  client_id: ${REST_API_KEY}
-  redirect_uri: https://www.kiryong.kr/auth
+  client_id: ci-dummy
+  redirect_uri: https://localhost/auth
 
 openai:
-  api-key: ${OPENAI_API_KEY}
+  api-key: ci-dummy
   base-url: https://api.openai.com/v1
+
+social-login:
+  provider:
+    apple:
+      key-id: ci-dummy
+      team-id: ci-dummy
+      app-client-id: ci-dummy
+      key-path: ci-dummy
+      redirect-uri: https://localhost/auth
 
 management:
   endpoints:

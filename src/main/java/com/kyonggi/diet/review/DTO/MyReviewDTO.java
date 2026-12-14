@@ -19,4 +19,6 @@ public class MyReviewDTO {
     private String content;
     private String memberName;
     private String createdAt;
+    private String foodName;
+    private Long likedCount;
 }

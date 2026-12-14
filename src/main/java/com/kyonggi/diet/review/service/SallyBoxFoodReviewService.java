@@ -41,7 +41,7 @@ import java.util.Set;
 @Service
 @Transactional(readOnly = true)
 public class SallyBoxFoodReviewService
-        extends AbstractReviewService<SallyBoxFoodReview, Long> implements ReviewService {
+        extends AbstractReviewService<SallyBoxFoodReview, Long> implements ReviewService<SallyBoxFoodReview> {
 
     private final SallyBoxFoodReviewRepository sallyBoxFoodReviewRepository;
     private final SallyBoxFoodRepository sallyBoxFoodRepository;
@@ -235,8 +235,8 @@ public class SallyBoxFoodReviewService
     }
 
     @Override
-    public List<ForTopReviewDTO> getRecentTop5() {
-        return super.mapTopReviewResults(sallyBoxFoodReviewRepository.find5SallyBoxFoodReviewsRecent(PageRequest.of(0, 5)));
+    public List<ForTopReviewDTO> getRecentPaged(int pageNo) {
+        return super.mapTopReviewResults(sallyBoxFoodReviewRepository.find5SallyBoxFoodReviewsRecent(PageRequest.of(pageNo, 10)));
     }
 
     @Override

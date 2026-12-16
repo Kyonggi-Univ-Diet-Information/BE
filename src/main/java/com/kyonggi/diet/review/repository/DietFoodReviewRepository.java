@@ -42,6 +42,20 @@ public interface DietFoodReviewRepository extends JpaRepository<DietFoodReview, 
            "and exists (select 1 from DietFoodReviewImage i where i.review = r)")
     Page<DietFoodReview> findAllByDietFoodIdWithImage(@Param("foodId") Long foodId, Pageable pageable);
 
+    @Query("select r from DietFoodReview r where r.dietFood.id = :foodId and r.id not in :excludeIds")
+    Page<DietFoodReview> findAllByDietFoodIdExcluding(
+            @Param("foodId") Long foodId,
+            @Param("excludeIds") List<Long> excludeIds,
+            Pageable pageable);
+
+    @Query("select r from DietFoodReview r where r.dietFood.id = :foodId " +
+           "and r.id not in :excludeIds " +
+           "and exists (select 1 from DietFoodReviewImage i where i.review = r)")
+    Page<DietFoodReview> findAllByDietFoodIdWithImageExcluding(
+            @Param("foodId") Long foodId,
+            @Param("excludeIds") List<Long> excludeIds,
+            Pageable pageable);
+
     List<DietFoodReview> findAllByMember(MemberEntity member);
 
     Page<DietFoodReview> findAllByMember(MemberEntity member, Pageable pageable);

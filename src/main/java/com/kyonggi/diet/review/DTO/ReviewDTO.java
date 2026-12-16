@@ -47,9 +47,6 @@ public class ReviewDTO {
     @Schema(description = "본인 작성 여부")
     private boolean isMyReview;
 
-    @Schema(description = "베스트 리뷰 여부 (해당 메뉴에서 도움돼요 3개 이상이고 최다인 리뷰)")
-    private boolean isBestReview;
-
     @Schema(description = "생성 일자")
     private String createdAt;
 

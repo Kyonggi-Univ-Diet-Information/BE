@@ -34,14 +34,14 @@ public interface FavoriteDietFoodReviewRepository extends JpaRepository<Favorite
     List<Object[]> findTop5DietByMostFavorited(Pageable pageable);
 
     @Query("""
-        SELECT r.id FROM DietFoodReview r
+        SELECT r.id, COUNT(fr.id) FROM DietFoodReview r
         LEFT JOIN FavoriteDietFoodReview fr ON fr.dietFoodReview = r
         WHERE r.dietFood.id = :foodId
         GROUP BY r.id
         HAVING COUNT(fr.id) >= 3
         ORDER BY COUNT(fr.id) DESC, r.id ASC
     """)
-    List<Long> findBestReviewIdByDietFoodId(@Param("foodId") Long foodId, Pageable pageable);
+    List<Object[]> findBestReviewCandidatesByDietFoodId(@Param("foodId") Long foodId);
 
     List<FavoriteDietFoodReview> findAllByMember(MemberEntity member);
 

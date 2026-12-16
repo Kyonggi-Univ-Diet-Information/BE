@@ -5,6 +5,7 @@ import com.kyonggi.diet.member.CustomUserDetails;
 import com.kyonggi.diet.member.MemberEntity;
 import com.kyonggi.diet.review.DTO.CreateReviewDTO;
 import com.kyonggi.diet.review.DTO.ForTopReviewDTO;
+import com.kyonggi.diet.review.DTO.PagedReviewResponse;
 import com.kyonggi.diet.review.DTO.ReviewDTO;
 import com.kyonggi.diet.review.domain.KyongsulFoodReview;
 import com.kyonggi.diet.review.domain.Review;
@@ -26,7 +27,7 @@ public interface ReviewService<R extends Review> {
 
     ReviewDTO findReviewDTO(Long reviewId, CustomUserDetails user);
 
-    Page<ReviewDTO> getAllReviewsByFoodIdPaged(Long foodId, int pageNo, ReviewSortType sort, CustomUserDetails user, boolean hasImage);
+    PagedReviewResponse getAllReviewsByFoodIdPaged(Long foodId, int pageNo, ReviewSortType sort, CustomUserDetails user, boolean hasImage);
 
     void modifyReview(Long reviewId, CreateReviewDTO dto);
 

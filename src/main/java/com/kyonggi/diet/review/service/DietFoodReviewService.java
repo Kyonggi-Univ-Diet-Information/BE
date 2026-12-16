@@ -8,6 +8,7 @@ import com.kyonggi.diet.member.MemberEntity;
 import com.kyonggi.diet.member.service.MemberService;
 import com.kyonggi.diet.review.DTO.CreateReviewDTO;
 import com.kyonggi.diet.review.DTO.ForTopReviewDTO;
+import com.kyonggi.diet.review.DTO.PagedReviewResponse;
 import com.kyonggi.diet.review.DTO.ReviewDTO;
 import com.kyonggi.diet.review.ReviewSortType;
 import com.kyonggi.diet.review.domain.DietFoodReview;
@@ -142,18 +143,23 @@ public class DietFoodReviewService
     }
 
     @Override
-    public Page<ReviewDTO> getAllReviewsByFoodIdPaged(Long foodId, int pageNo, ReviewSortType sort, CustomUserDetails user, boolean hasImage) {
+    public PagedReviewResponse getAllReviewsByFoodIdPaged(Long foodId, int pageNo, ReviewSortType sort, CustomUserDetails user, boolean hasImage) {
         Pageable pageable = super.buildPageable(pageNo, sort);
+        List<Long> bestReviewIds = super.resolveBestReviewIds(
+                favoriteDietFoodReviewRepository.findBestReviewCandidatesByDietFoodId(foodId));
+        List<ReviewDTO> bestReviews = (pageNo == 0) ? super.buildBestReviews(bestReviewIds, user) : List.of();
+
         Page<DietFoodReview> reviews;
-        if (hasImage) {
-            reviews = dietFoodReviewRepository.findAllByDietFoodIdWithImage(foodId, pageable);
+        if (bestReviewIds.isEmpty()) {
+            reviews = hasImage
+                    ? dietFoodReviewRepository.findAllByDietFoodIdWithImage(foodId, pageable)
+                    : dietFoodReviewRepository.findAllByDietFoodId(foodId, pageable);
         } else {
-            reviews = dietFoodReviewRepository.findAllByDietFoodId(foodId, pageable);
+            reviews = hasImage
+                    ? dietFoodReviewRepository.findAllByDietFoodIdWithImageExcluding(foodId, bestReviewIds, pageable)
+                    : dietFoodReviewRepository.findAllByDietFoodIdExcluding(foodId, bestReviewIds, pageable);
         }
-        Long bestReviewId = favoriteDietFoodReviewRepository
-                .findBestReviewIdByDietFoodId(foodId, PageRequest.of(0, 1))
-                .stream().findFirst().orElse(null);
-        return super.toPagedDTO(reviews, pageNo, user, bestReviewId);
+        return new PagedReviewResponse(bestReviews, super.toPagedDTO(reviews, pageNo, user));
     }
 
     @Override
